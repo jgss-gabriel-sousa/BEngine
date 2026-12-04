@@ -1,4 +1,5 @@
 #include "Components.h"
+#include <cstddef>
 
 void Solid(Entity* entity, std::string argument, const std::vector<Entity*>& entities){
     Entity* otherEntity;

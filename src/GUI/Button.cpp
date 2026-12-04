@@ -1,4 +1,5 @@
 #include "GUI/Button.h"
+#include <exception>
 
 UI::Button::Button(sf::Vector2f position,sf::Vector2f Size,std::string sText,std::string style,sf::Font& font){
     visible = true;
@@ -56,7 +57,7 @@ void UI::Button::Set(std::string argument){
     else if(argument.find("text=") != std::string::npos){
         try{
             text.setString(argument.substr(argument.find("=")+1));
-        }catch(const std::exception& e){
+        }catch(const std::exception&){
             LogPush("Error in UI::Button argument \""+argument+"\"");
         }
     }

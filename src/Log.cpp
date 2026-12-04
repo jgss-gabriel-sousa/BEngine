@@ -1,4 +1,5 @@
 #include "Log.h"
+#include <cstddef>
 #include <vector>
 #include <string>
 #include <iostream>

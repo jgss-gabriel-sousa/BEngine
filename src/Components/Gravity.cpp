@@ -1,4 +1,5 @@
 #include "Components.h"
+#include <exception>
 
 void Gravity(Entity* entity, std::string argument){
     float speed = 0.0005f;
@@ -6,7 +7,7 @@ void Gravity(Entity* entity, std::string argument){
     try{
         speed *= static_cast<float>(std::stod(argument));
     }
-    catch(std::exception& e){
+    catch(const std::exception&){
         LogPush("exception in \"Gravity Component\" argument");
     }
     if(entity->GetVelocity().y < speed*10){

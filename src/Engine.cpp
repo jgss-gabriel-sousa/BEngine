@@ -1,5 +1,6 @@
 #include "Engine.h"
 #include "States/SplashState.h"
+#include <exception>
 
 Engine::Engine(){
     UserConfigs();
@@ -45,7 +46,7 @@ void Engine::UserConfigs(){
                         fullscreen = true;
                 }
             }
-            catch(const std::exception& e){
+            catch(const std::exception&){
                 std::string aux = USER_CONFIG_FILE;
                 LogPush("Error in \""+aux+"\" file");
             }
@@ -164,4 +165,7 @@ void Engine::Run(){
         DrawUI();
         data->window.display();
     }
+
+    // Break shared_ptr<GameData> cycle held by active states on shutdown.
+    data->machine.Clear();
 }

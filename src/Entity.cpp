@@ -1,5 +1,6 @@
 #include "Entity.h"
 #include <cmath>
+#include <cstddef>
 
 Entity::Entity(std::string id,sf::Vector2f position){
     this->id = id;

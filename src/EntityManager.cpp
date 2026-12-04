@@ -1,6 +1,8 @@
 #include "EntityManager.h"
 #include <algorithm>
+#include <cstddef>
 #include <string>
+#include <utility>
 
 EntityManager::EntityManager(){
     //ctor

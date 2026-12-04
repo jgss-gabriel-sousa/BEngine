@@ -1,4 +1,5 @@
 #include "Components.h"
+#include <exception>
 
 void Movement(Entity* entity, std::string argument){
     std::string keys;

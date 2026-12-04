@@ -1,4 +1,5 @@
 #include "AssetManager.h"
+#include <utility>
 
 AssetManager::AssetManager(){
     //Load standard items for errors when loading
@@ -31,7 +32,10 @@ void AssetManager::LoadTexture(std::string name){
     if(tex.loadFromFile(filePath)){
         LogPush("Texture Loaded to Asset Manager with tag: \""+name+"\" from: \""+filePath+"\"");
     }else{
-        tex = _textures.at("missing");
+        auto it = _textures.find("missing");
+        if(it != _textures.end()){
+            tex = it->second;
+        }
         LogPush("Texture not Loaded correctly to Asset Manager with tag: \""+name+"\" from: \""+filePath+"\" (Missing Texture applied)");
     }
     tex.setSmooth(true);

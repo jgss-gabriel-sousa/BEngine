@@ -1,4 +1,5 @@
 #include "StateMachine.h"
+#include <utility>
 
 void StateMachine::AddState(StateRef newState, bool isReplacing){
     if(!newState){
@@ -15,25 +16,39 @@ void StateMachine::RemoveState(){
     isRemoving = true;
 }
 
-void StateMachine::ProcessStateChanges(){
-    if(isRemoving && !states.empty()){
+void StateMachine::Clear(){
+    while(!states.empty()){
         states.pop();
-        if(!states.empty()){
-            states.top()->Resume();
-        }
-        isRemoving = false;
     }
-    if(isAdding && newState){
+    newState.reset();
+    isRemoving = false;
+    isAdding = false;
+    isReplacing = false;
+}
+
+void StateMachine::ProcessStateChanges(){
+    if(isRemoving){
+        isRemoving = false;
         if(!states.empty()){
-            if(isReplacing){
-                states.pop();
-            }else{
-                states.top()->Pause();
+            states.pop();
+            if(!states.empty()){
+                states.top()->Resume();
             }
         }
-        states.push(std::move(newState));
-        states.top()->Init();
+    }
+    if(isAdding){
         isAdding = false;
+        if(newState){
+            if(!states.empty()){
+                if(isReplacing){
+                    states.pop();
+                }else{
+                    states.top()->Pause();
+                }
+            }
+            states.push(std::move(newState));
+            states.top()->Init();
+        }
     }
 }
 

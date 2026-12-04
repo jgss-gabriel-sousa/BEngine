@@ -1,6 +1,7 @@
 #include "Engine.h"
 #include "DEFINITIONS.h"
 #include <cstdlib>
+#include <exception>
 #include <iostream>
 #ifdef _WIN32
 #define _WIN32_WINNT 0x0500

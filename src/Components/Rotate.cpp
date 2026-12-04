@@ -1,4 +1,5 @@
 #include "Components.h"
+#include <exception>
 
 void Rotate(Entity* entity, std::string argument){ //argument example = "arrow||abruptly|"
     std::string keys;
@@ -17,7 +18,7 @@ void Rotate(Entity* entity, std::string argument){ //argument example = "arrow||
         if(typeOfMovement != "abruptly")
             rotateSpeed = static_cast<float>(std::stod(argument.substr(argument.find("|")+1)));
     }
-    catch(std::exception& e){
+    catch(const std::exception&){
         LogPush("exception in \"rotate\" argument");
         rotateSpeed = 0;
         typeOfMovement = "";

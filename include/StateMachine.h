@@ -14,6 +14,7 @@ class StateMachine{
 
         void AddState(StateRef newState, bool isReplacing = true);
         void RemoveState();
+        void Clear();
 
         void ProcessStateChanges();
 
