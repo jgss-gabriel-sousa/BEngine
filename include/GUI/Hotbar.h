@@ -17,13 +17,13 @@ namespace UI{
             int Return();
 
         private:
-            bool visible;
+            bool visible = true;
 
             sf::Sprite slot;
             sf::View view;
 
             sf::Text itemName;
 
-            int actualSelected;
+            int actualSelected = 0;
     };
 }

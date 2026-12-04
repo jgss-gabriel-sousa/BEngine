@@ -14,19 +14,19 @@ namespace UI{
             int Return();
 
         private:
-            bool visible;
+            bool visible = true;
 
             sf::RectangleShape bar;
             sf::RectangleShape barBackground;
 
-            float barWidth;
-            float barThickness;
+            float barWidth = 0.0f;
+            float barThickness = 0.0f;
 
-            sf::Vector2f position;
-            float* posX;
-            float* posY;
+            sf::Vector2f position{0.0f, 0.0f};
+            float* posX = nullptr;
+            float* posY = nullptr;
 
-            int* value;
-            int* maxValue;
+            int* value = nullptr;
+            int* maxValue = nullptr;
     };
 }

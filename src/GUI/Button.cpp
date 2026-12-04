@@ -1,7 +1,9 @@
 #include "GUI/Button.h"
 
 UI::Button::Button(sf::Vector2f position,sf::Vector2f Size,std::string sText,std::string style,sf::Font& font){
-    framesBetweenClick = 0;
+    visible = true;
+    clicked = false;
+    framesBetweenClick = -1;
     this->style = style;
 
     sprite.setSize(Size);
@@ -12,6 +14,16 @@ UI::Button::Button(sf::Vector2f position,sf::Vector2f Size,std::string sText,std
 }
 
 void UI::Button::Update(sf::RenderWindow* window,sf::View view){
+    if(window == nullptr){
+        return;
+    }
+
+    if(!visible){
+        clicked = false;
+        framesBetweenClick = -1;
+        return;
+    }
+
     if(sf::Mouse::isButtonPressed(sf::Mouse::Left)){
         if(sprite.getGlobalBounds().contains(sf::Vector2f(window->mapPixelToCoords(sf::Mouse::getPosition(*window),view)))){
             framesBetweenClick = 0;
@@ -19,21 +31,16 @@ void UI::Button::Update(sf::RenderWindow* window,sf::View view){
         }
     }
 
-    if(!visible){
-        sprite.setPosition(-1000,-1000);
-    }
-    else{
-        text.setCharacterSize(sprite.getGlobalBounds().width*0.3);
-        text.setOrigin(text.getGlobalBounds().width/2,text.getGlobalBounds().height);
-        text.setPosition(sprite.getPosition().x,sprite.getPosition().y);
+    text.setCharacterSize(static_cast<unsigned int>(sprite.getGlobalBounds().width*0.3f));
+    text.setOrigin(text.getGlobalBounds().width/2,text.getGlobalBounds().height);
+    text.setPosition(sprite.getPosition().x,sprite.getPosition().y);
 
-        if(framesBetweenClick != -1)
-            framesBetweenClick++;
+    if(framesBetweenClick != -1)
+        framesBetweenClick++;
 
-        if(framesBetweenClick > FRAMES_CLICK_ANIMATION){
-            clicked = false;
-            framesBetweenClick = -1;
-        }
+    if(framesBetweenClick > FRAMES_CLICK_ANIMATION){
+        clicked = false;
+        framesBetweenClick = -1;
     }
 
     SetButtonColor();
@@ -87,7 +94,7 @@ int UI::Button::Return(){
 }
 
 void UI::Button::Draw(sf::RenderWindow* window){
-    if(visible){
+    if(visible && window != nullptr){
         window->draw(sprite);
         window->draw(text);
     }

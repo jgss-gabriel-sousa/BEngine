@@ -18,15 +18,23 @@ UI::Bar::Bar(float* posX,float* posY,int* value,int* maxValue,sf::Color color,in
 }
 
 void UI::Bar::Update(){
+    if(posX == nullptr || posY == nullptr || value == nullptr || maxValue == nullptr || *maxValue <= 0){
+        return;
+    }
+
     position = sf::Vector2f(*posX,*posY);
 
     bar.setPosition(position.x,position.y-40);
-    bar.setSize(sf::Vector2f(barWidth/(*maxValue / (*value+0.001)),barThickness));
+    float ratio = static_cast<float>(*value) / static_cast<float>(*maxValue);
+    if(ratio < 0.0f){
+        ratio = 0.0f;
+    }
+    bar.setSize(sf::Vector2f(barWidth * ratio,barThickness));
     barBackground.setPosition(position.x,position.y-40);
 }
 
 int UI::Bar::Return(){
-    ;
+    return (value != nullptr) ? *value : 0;
 }
 
 void UI::Bar::Draw(){

@@ -7,17 +7,17 @@ namespace UI{
     class Text : public BaseEntity{
         public:
             Text(sf::Vector2f position, std::string text, sf::Font& font, bool visible);
-            ~Text(){};
+            ~Text() override = default;
 
-            void Update(sf::RenderWindow*,sf::View);
-            void Draw(sf::RenderWindow*);
-            void Set(std::string);
-            int Return();
+            void Update(sf::RenderWindow*,sf::View) override;
+            void Draw(sf::RenderWindow*) override;
+            void Set(std::string) override;
+            int Return() override;
 
-            void Click();
+            void Click(){}
 
         private:
-            int visible;
+            bool visible = true;
 
             sf::Text text;
     };

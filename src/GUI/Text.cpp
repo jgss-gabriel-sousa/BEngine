@@ -11,8 +11,16 @@ void UI::Text::Update(sf::RenderWindow* window, sf::View view){
     ;
 }
 
-void UI::Text::Set(std::string text){
-    ;
+void UI::Text::Set(std::string argument){
+    if(argument == "invisible"){
+        visible = false;
+    }
+    else if(argument == "visible"){
+        visible = true;
+    }
+    else if(argument.find("text=") != std::string::npos){
+        text.setString(argument.substr(argument.find("=")+1));
+    }
 }
 
 int UI::Text::Return(){
@@ -20,5 +28,7 @@ int UI::Text::Return(){
 }
 
 void UI::Text::Draw(sf::RenderWindow* window){
-    window->draw(text);
+    if(visible && window != nullptr){
+        window->draw(text);
+    }
 }

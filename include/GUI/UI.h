@@ -6,6 +6,7 @@
 namespace UI{
     class BaseEntity{
         public:
+            virtual ~BaseEntity() = default;
             virtual void Update(sf::RenderWindow*,sf::View) = 0;
             virtual void Draw(sf::RenderWindow*) = 0;
             virtual int Return() = 0;

@@ -8,6 +8,7 @@
 #include "AssetManager.h"
 
 #include <map>
+#include <memory>
 #include <string>
 
 class GUIManager{
@@ -17,8 +18,8 @@ public:
         dark
     };
 
-    GUIManager(){};
-    ~GUIManager(){};
+    GUIManager() = default;
+    ~GUIManager() = default;
 
     void Init(AssetManager* asset, sf::RenderWindow* window);
     void Update();
@@ -35,8 +36,8 @@ public:
     int getReturn(std::string name);
 
 private:
-    std::map<std::string,UI::BaseEntity*> elements;
+    std::map<std::string,std::unique_ptr<UI::BaseEntity>> elements;
 
-    AssetManager* asset;
-    sf::RenderWindow* window;
+    AssetManager* asset = nullptr;
+    sf::RenderWindow* window = nullptr;
 };
