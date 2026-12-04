@@ -37,3 +37,10 @@
 *.depend
 *.layout
 *.res
+[Dd]esktop.ini
+log.txt
+bin/
+obj/
+build/
+CMakeFiles/
+Testing/
