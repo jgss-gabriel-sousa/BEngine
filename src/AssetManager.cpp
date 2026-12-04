@@ -81,12 +81,16 @@ sf::Texture& AssetManager::GetAnimation(std::string name, int frame){
     if(found != _animations.end()){
         return this->_animations.at(name);
     }else{
-        return this->_textures.at("Missing");
+        return this->_textures.at("missing");
     }
 }
 
 int AssetManager::GetAnimationFrames(std::string name){
-    return _animationsFrames[name];
+    auto found = _animationsFrames.find(name);
+    if(found != _animationsFrames.end()){
+        return found->second;
+    }
+    return 0;
 }
 
 //################## FONTS ####################################
@@ -178,13 +182,18 @@ void AssetManager::PlayAudio(std::string name){
 
 bool AssetManager::CheckContent(std::string type, std::string name){
     if(type == "texture"){
-        auto found = _textures.find(name);
-
-        if(found != _textures.end())
-            return true;
-        else
-            return false;
+        return _textures.find(name) != _textures.end();
     }
+    if(type == "animation"){
+        return _animationsFrames.find(name) != _animationsFrames.end();
+    }
+    if(type == "font"){
+        return _fonts.find(name) != _fonts.end();
+    }
+    if(type == "audio"){
+        return _audios.find(name) != _audios.end();
+    }
+    return false;
 }
 
 
