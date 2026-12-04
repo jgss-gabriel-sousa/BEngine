@@ -1,12 +1,47 @@
 #include "EntityManager.h"
+#include <algorithm>
 #include <string>
 
 EntityManager::EntityManager(){
     //ctor
 }
 
+Entity& EntityManager::CreateEntity(const std::string& id, sf::Vector2f position){
+    auto entity = std::make_unique<Entity>(id, position);
+    Entity* raw = entity.get();
+    ownedEntities.push_back(std::move(entity));
+    entities.push_back(raw);
+    return *raw;
+}
+
 void EntityManager::AddEntity(Entity* entity){
-    entities.push_back(entity);
+    if(entity != nullptr){
+        entities.push_back(entity);
+    }
+}
+
+void EntityManager::RemoveEntity(const Entity* entity){
+    if(entity == nullptr){
+        return;
+    }
+
+    entities.erase(
+        std::remove(entities.begin(), entities.end(), entity),
+        entities.end()
+    );
+
+    ownedEntities.erase(
+        std::remove_if(ownedEntities.begin(), ownedEntities.end(),
+            [entity](const std::unique_ptr<Entity>& ptr){
+                return ptr.get() == entity;
+            }),
+        ownedEntities.end()
+    );
+}
+
+void EntityManager::Clear(){
+    entities.clear();
+    ownedEntities.clear();
 }
 
 void EntityManager::Update(sf::RenderWindow &window,sf::View worldView){

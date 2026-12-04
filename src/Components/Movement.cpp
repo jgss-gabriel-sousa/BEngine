@@ -2,22 +2,20 @@
 
 void Movement(Entity* entity, std::string argument){
     std::string keys;
-    float movSpeed;
+    float movSpeed = 0.0f;
 
     auto leftKey = sf::Keyboard::A;
-    auto rightKey = sf::Keyboard::A;
-    auto upKey = sf::Keyboard::A;
-    auto downKey = sf::Keyboard::A;
-
-    //rightKey,upKey,downKey;
+    auto rightKey = sf::Keyboard::D;
+    auto upKey = sf::Keyboard::W;
+    auto downKey = sf::Keyboard::S;
 
     try{
         keys = argument.substr(0,argument.find("|"));
         movSpeed = static_cast<float>(std::stod(argument.substr(argument.find("|")+1)));
     }
-    catch(std::exception& e){
+    catch(const std::exception&){
         LogPush("exception in \"Movement Component\" argument");
-        movSpeed = 0;
+        movSpeed = 0.0f;
         keys = "";
     }
 
@@ -26,6 +24,12 @@ void Movement(Entity* entity, std::string argument){
         rightKey = sf::Keyboard::Right;
         upKey = sf::Keyboard::Up;
         downKey = sf::Keyboard::Down;
+    }
+    else if(keys == "wasd"){
+        leftKey = sf::Keyboard::A;
+        rightKey = sf::Keyboard::D;
+        upKey = sf::Keyboard::W;
+        downKey = sf::Keyboard::S;
     }
 
     if(sf::Keyboard::isKeyPressed(leftKey)){

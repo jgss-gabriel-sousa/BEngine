@@ -39,8 +39,8 @@ class Entity{
         sf::Clock clock;
 
     private:
-        sf::Vector2f velocity;
-        int velocityAngle;
-        float drag;
+        sf::Vector2f velocity{0.0f, 0.0f};
+        int velocityAngle = 0;
+        float drag = 0.0f;
         std::string id;
 };

@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include <cmath>
 
 Entity::Entity(std::string id,sf::Vector2f position){
     this->id = id;
@@ -26,34 +27,16 @@ float Entity::GetDrag(){
 }
 
 float Entity::GetVelocityAngle(){
-    if(velocity.x > velocity.y && velocity.x > 0){
-        velocityAngle = 90;
-    }
-    else if(velocity.x > velocity.y && velocity.x < 0){
-        velocityAngle = 270;
-    }
-    else if(velocity.y > velocity.x && velocity.y < 0){
-        velocityAngle = 0;
-    }
-    else if(velocity.y > velocity.x && velocity.y > 0){
-        velocityAngle = 180;
-    }
-    else if(velocity.x == velocity.y && velocity.x < 0 && velocity.y < 0){
-        velocityAngle = 315;
-    }
-    else if(velocity.x == velocity.y && velocity.x < 0 && velocity.y > 0){
-        velocityAngle = 225;
-    }
-    else if(velocity.x == velocity.y && velocity.x > 0 && velocity.y > 0){
-        velocityAngle = 135;
-    }
-    else if(velocity.x == velocity.y && velocity.x > 0 && velocity.y < 0){
-        velocityAngle = 45;
+    if(velocity.x != 0.0f || velocity.y != 0.0f){
+        constexpr float kRadToDeg = 180.0f / 3.14159265f;
+        float angle = std::atan2(velocity.y, velocity.x) * kRadToDeg + 90.0f;
+        if(angle < 0.0f){
+            angle += 360.0f;
+        }
+        velocityAngle = static_cast<int>(angle) % 360;
     }
 
-    //LogPush("velAngle:"+to_string(velocityAngle));
-    //LogPush("vel:"+to_string((velocity.x+velocity.y)/2));
-    return velocityAngle;
+    return static_cast<float>(velocityAngle);
 }
 
 void Entity::SetSize(float x, float y){
@@ -66,9 +49,12 @@ void Entity::AddComponent(std::string component,std::string argument){
 }
 
 void Entity::RemoveComponent(std::string component){
-    for(std::size_t i = 0; i<components.size(); i++){
-        if(components[i].first == component)
-            components.erase(components.begin()+static_cast<std::ptrdiff_t>(i));
+    for(std::size_t i = 0; i < components.size(); ){
+        if(components[i].first == component){
+            components.erase(components.begin() + static_cast<std::ptrdiff_t>(i));
+        }else{
+            ++i;
+        }
     }
 }
 

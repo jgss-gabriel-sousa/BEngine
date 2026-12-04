@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 
 void Draggable(Entity* entity, std::string argument,sf::RenderWindow& window, sf::View worldView){
-    static bool clicked;
+    static bool clicked = false;
     static std::string id;
 
     if(sf::Mouse::isButtonPressed(sf::Mouse::Left) && clicked == false){

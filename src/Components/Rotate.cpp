@@ -3,7 +3,7 @@
 void Rotate(Entity* entity, std::string argument){ //argument example = "arrow||abruptly|"
     std::string keys;
     std::string typeOfMovement;
-    float rotateSpeed;
+    float rotateSpeed = 0.0f;
 
     auto leftKey = sf::Keyboard::A;
     auto rightKey = sf::Keyboard::A;

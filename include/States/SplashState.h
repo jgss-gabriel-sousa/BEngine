@@ -8,15 +8,16 @@
 class SplashState : public State{
 public:
     SplashState(GameDataRef data);
+    ~SplashState() override;
 
-    void Init();
+    void Init() override;
 
-    void HandleInput();
-    void Update(float dt);
-    void Draw(float dt);
+    void HandleInput() override;
+    void Update(float dt) override;
+    void Draw(float dt) override;
 
 private:
     GameDataRef data;
-    Entity entity = Entity("box",sf::Vector2f(START_SCREEN_WIDTH/4,START_SCREEN_HEIGHT/4));
-    Entity entity2 = Entity("box2",sf::Vector2f(START_SCREEN_WIDTH/2,START_SCREEN_HEIGHT/2));
+    Entity* entity = nullptr;
+    Entity* entity2 = nullptr;
 };

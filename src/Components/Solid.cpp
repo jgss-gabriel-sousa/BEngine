@@ -1,6 +1,6 @@
 #include "Components.h"
 
-void Solid(Entity* entity, std::string argument, std::vector<Entity*> entities){
+void Solid(Entity* entity, std::string argument, const std::vector<Entity*>& entities){
     Entity* otherEntity;
 
     for(std::size_t i=0; i<entities.size(); i++){
