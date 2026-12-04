@@ -1,6 +1,7 @@
 # Plano de Melhorias e Roadmap — BEngine v1.0 → v2.0
 
-> **Baseline:** BEngine v1.0 (estado atual em `d:\Git\BEngine`)  
+> **Baseline Inicial:** BEngine v1.0  
+> **Estado Atual (`features`):** Marco M0 concluído (**v1.1**, commits `00d91c4..f5a0b64`) — Próximo: **Marco M1**  
 > **Arquitetura Alvo:** [ARCHITECTURE_V2.md](./ARCHITECTURE_V2.md)  
 > **Estratégia:** Evolução incremental (*Strangler Fig*) em 6 marcos (`M0`–`M5`), mantendo o projeto compilável a cada etapa.
 
@@ -12,26 +13,27 @@ Uma auditoria completa de todos os arquivos em `include/`, `src/` e `BEngine.cbp
 
 ### 1.1 Matriz de Defeitos e Dívida Técnica (v1.0)
 
-| Severidade | Módulo / Arquivo | Defeito / Problema Identificado | Impacto | Marco Alvo |
-| :--- | :--- | :--- | :--- | :--- |
-| **Crítico (Crash/UB)** | `src/StateMachine.cpp:17-19` | `if (states.empty()) { states.top()->Resume(); }` — condição invertida; chama `top()` em pilha vazia. | *Segmentation fault* imediato ao remover o último estado. | **M0** |
-| **Crítico (UB)** | `include/StateMachine.h:26-28` | `isRemoving`, `isAdding`, `isReplacing` sem inicialização padrão (`= false`). | Comportamento indefinido no primeiro `ProcessStateChanges()`. | **M0** |
-| **Crítico (UB)** | `src/Engine.cpp:118-126` | `frameTime` usado em `UpdateEngineInfo(frameTime)` antes de ser calculado na linha 131. | Leitura de lixo de memória e cálculo de FPS inválido no frame 1. | **M0** |
-| **Crítico (Crash)** | `src/AssetManager.cpp:84` | `GetAnimation()` busca `_textures.at("Missing")` (M maiúsculo), mas o construtor carrega `"missing"`. | Exceção `std::out_of_range` não tratada se faltar frame. | **M0** |
-| **Crítico (UB)** | `src/AssetManager.cpp:179-188` | `CheckContent()` não possui `return false;` quando `type != "texture"`. | Comportamento indefinido em C++. | **M0** |
-| **Crítico (UAF)** | `include/States/SplashState.h:20-21`, `src/States/SplashState.cpp:23-24` | `SplashState` armazena `Entity` por valor e passa `&entity` para `data->entities` global. | *Use-After-Free* ao trocar ou desempilhar `SplashState`. | **M0 / M3** |
-| **Crítico (Leak/UB)** | `include/GUI/UI.h:7-13`, `src/GUI/GUIManager.cpp:25-49` | `UI::BaseEntity` sem destrutor virtual; `Remove()`/`Reset()` não dão `delete`; `Set()` usa `elements[name]->Set(...)` inserindo `nullptr`; `getReturn()` sem retorno fallback. | Vazamento de memória, crash por ponteiro nulo e UB. | **M0 / M4** |
-| **Crítico (UB/Bug)** | `include/GUI/Button.h:27-28`, `src/GUI/Button.cpp:3-24` | `visible` e `clicked` não inicializados no construtor; quando `!visible`, move o botão permanentemente para `(-1000, -1000)`. | Botão invisível aleatoriamente e posição original perdida. | **M0 / M4** |
-| **Crítico (Crash)** | `src/Entity Components/SnapToGrid.cpp:4` | `stoi(argument)` sem `try/catch` e divisão por `distance` sem verificar `distance == 0`. | Crash por exceção ou divisão por zero. | **M0 / M3** |
-| **Alto (Arquitetura)** | `src/Engine.cpp:140-154`, `src/EntityManager.cpp:11-59` | `EntityManager::Update` roda **fora** do loop `while (accumulator >= dt)`, mistura física e `window.draw`, trunca velocidade com `(int)(vel/2)` e faz parsing de string (`stod`/`substr`) todo frame. | Física dependente de FPS, velocidades `< 2` zeradas e alto custo de CPU. | **M1 / M3** |
-| **Alto (Arquitetura)** | `src/Engine.cpp:86-105` | `GlobalWindowEvents()` consome todos os eventos de `pollEvent`, sobrescreve `GUIview = getDefaultView()` a cada frame e nunca inicializa `worldView` (fica `1000x1000` padrão SFML). | Estados/Input não recebem eventos discretos e resize de UI quebra. | **M2** |
-| **Alto (Arquitetura)** | `src/main.cpp:13`, `src/Engine.cpp:18` | `Engine()` chama `this->Run()` dentro do próprio construtor. | Impossível injetar estados, configurar testes ou separar init de execução. | **M1** |
-| **Alto (Recursos)** | `include/AssetManager.h:43`, `src/AssetManager.cpp:53-75` | Um único `sf::Sound sound;` (monofônico, sem `sf::Music`) e `LoadAnimation` cria 1 `sf::Texture` por frame. | Novos sons cortam os anteriores; desperdício de VRAM e trocas de textura. | **M2** |
-| **Alto (Performance)** | `src/Entity Components/Solid.cpp:3-20`, `include/Collision.h` | `Solid` copia `vector<Entity*>` por valor todo frame, faz $O(N^2)$ zerando velocidade após sobreposição (grudando objetos); `Collision.cpp` (SAT/Circle) não é usado. | Colisão travada, gargalo $O(N^2)$ e biblioteca de colisão ociosa. | **M3** |
-| **Médio (Incompleto)** | `include/GUI/Bar.h`, `include/GUI/Hotbar.h`, `src/GUI/Text.cpp`, `include/GUI/UI_Assembler.h` | `Bar` e `Hotbar` não implementam a assinatura virtual de `UI::BaseEntity` (comentados no `GUIManager`); `Text::Set` é vazio e ignora `visible`/`font`; `UI_Assembler` é vazio. | Metade do subsistema de GUI está inoperante. | **M4** |
-| **Médio (Incompleto)** | `src/Entity Components/Movement.cpp`, `Rotate.cpp`, `Draggable.cpp`, `src/Entity.cpp:28-57` | `Movement` só implementa `"arrows"` (default seta todas as teclas para `A`); `Rotate` `"gradually"` é stub vazio; `Draggable` usa `static` global; `GetVelocityAngle` não usa `atan2` e `RemoveComponent` pula elementos adjacentes. | Comportamentos de gameplay quebrados ou inconsistentes. | **M3** |
-| **Médio (Logging)** | `src/Log.cpp` | Acumula logs em `std::vector` global e só grava `log.txt` ao encerrar `main()`. | Em caso de crash, o arquivo de log fica vazio/desatualizado. | **M1** |
-| **Baixo (Higiene/Port.)** | `include/Database.*`, `include/Game.*`, `src/Entity Components/`, `main.cpp`, headers | Arquivos órfãos (`Database`, `Game` de outro projeto com ODR conflict), `using namespace std;` em 5 headers, `#include "log.h"` minúsculo vs `Log.h`, `<windows.h>` sem `#ifdef _WIN32`, espaço no nome da pasta, DLLs e `log.txt` commitados, apenas `BEngine.cbp` (Release). | Quebra no Linux/macOS, poluição de namespace e build frágil. | **M0 / M1** |
+| Severidade | Módulo / Arquivo | Defeito / Problema Identificado | Impacto | Marco Alvo | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Crítico (Crash/UB)** | `src/StateMachine.cpp:17-19` | `if (states.empty()) { states.top()->Resume(); }` — condição invertida; chama `top()` em pilha vazia. | *Segmentation fault* imediato ao remover o último estado. | **M0** | ✅ Resolvido (M0) |
+| **Crítico (UB)** | `include/StateMachine.h:26-28` | `isRemoving`, `isAdding`, `isReplacing` sem inicialização padrão (`= false`). | Comportamento indefinido no primeiro `ProcessStateChanges()`. | **M0** | ✅ Resolvido (M0) |
+| **Crítico (Leak)** | `include/Engine.h:23-32`, `src/Engine.cpp:170` | Ciclo de referência `std::shared_ptr<GameData>` via `StateMachine`/`SplashState` impedindo `~GameData()` ao encerrar (identificado na auditoria M0). | Vazamento completo de `GameData` e estados no shutdown. | **M0** | ✅ Resolvido (`StateMachine::Clear()`) |
+| **Crítico (UB)** | `src/Engine.cpp:118-126` | `frameTime` usado em `UpdateEngineInfo(frameTime)` antes de ser calculado na linha 131. | Leitura de lixo de memória e cálculo de FPS inválido no frame 1. | **M0** | ✅ Resolvido (M0) |
+| **Crítico (Crash)** | `src/AssetManager.cpp:84` | `GetAnimation()` busca `_textures.at("Missing")` (M maiúsculo), mas o construtor carrega `"missing"`. | Exceção `std::out_of_range` não tratada se faltar frame. | **M0** | ✅ Resolvido (M0) |
+| **Crítico (UB)** | `src/AssetManager.cpp:179-188` | `CheckContent()` não possui `return false;` quando `type != "texture"`. | Comportamento indefinido em C++. | **M0** | ✅ Resolvido (M0) |
+| **Crítico (UAF)** | `include/States/SplashState.h`, `src/States/SplashState.cpp` | `SplashState` armazenava `Entity` por valor e passava `&entity` para `data->entities` global. | *Use-After-Free* ao trocar ou desempilhar `SplashState`. | **M0 / M3** | 🟡 Estabilizado M0 (RAII) / Alvo M3 (`ecs::World`) |
+| **Crítico (Leak/UB)** | `include/GUI/UI.h`, `src/GUI/GUIManager.cpp` | `UI::BaseEntity` sem destrutor virtual; `Remove()`/`Reset()` vazavam ponteiros crus; `Set()` usava `elements[name]`; `getReturn()` sem fallback. | Vazamento de memória, crash por ponteiro nulo e UB. | **M0 / M4** | 🟡 Estabilizado M0 (`unique_ptr`) / Alvo M4 (`UIScene`) |
+| **Crítico (UB/Bug)** | `include/GUI/Button.h`, `src/GUI/Button.cpp` | `visible` e `clicked` não inicializados; quando `!visible`, movia o botão permanentemente para `(-1000, -1000)`. | Botão invisível aleatoriamente e posição original perdida. | **M0 / M4** | 🟡 Estabilizado M0 / Alvo M4 (`UIButton`) |
+| **Crítico (Crash)** | `src/Components/SnapToGrid.cpp`, `Bullet.cpp` | `stoi`/`stod` sem `try/catch` e divisão por `distance` sem verificar `distance <= 0`. | Crash por exceção ou divisão por zero. | **M0 / M3** | 🟡 Estabilizado M0 / Alvo M3 (ECS tipado) |
+| **Alto (Arquitetura)** | `src/Engine.cpp:140-154`, `src/EntityManager.cpp` | `EntityManager::Update` roda **fora** do loop `while (accumulator >= dt)`, mistura física e `window.draw`, trunca velocidade com `(int)(vel/2)` e faz parsing de string (`stod`/`substr`) todo frame. | Física dependente de FPS, velocidades `< 2` zeradas e alto custo de CPU. | **M1 / M3** | ⏳ Pendente (M1/M3) |
+| **Alto (Arquitetura)** | `src/Engine.cpp:86-105` | `GlobalWindowEvents()` consome todos os eventos de `pollEvent`, sobrescreve `GUIview = getDefaultView()` a cada frame e deixa `CorrectUIScale` sem implementação (`worldView` inicializado no M0). | Estados/Input não recebem eventos discretos e resize de UI quebra. | **M2** | ⏳ Pendente (M2) |
+| **Alto (Arquitetura)** | `src/main.cpp`, `src/Engine.cpp` | `Engine()` chama `this->Run()` dentro do próprio construtor. | Impossível injetar estados, configurar testes ou separar init de execução. | **M1** | ⏳ Pendente (M1) |
+| **Alto (Recursos)** | `include/AssetManager.h:43`, `src/AssetManager.cpp:53-75` | Um único `sf::Sound sound;` (monofônico, sem `sf::Music`) e `LoadAnimation` cria 1 `sf::Texture` por frame. | Novos sons cortam os anteriores; desperdício de VRAM e trocas de textura. | **M2** | ⏳ Pendente (M2) |
+| **Alto (Performance)** | `src/Components/Solid.cpp`, `include/Collision.h` | `Solid` agora usa `const&` (M0), mas mantém $O(N^2)$ zerando velocidade após sobreposição (grudando objetos); `Collision.cpp` (SAT/Circle) não é usado. | Colisão travada, gargalo $O(N^2)$ e biblioteca de colisão ociosa. | **M3** | ⏳ Pendente (M3) |
+| **Médio (Incompleto)** | `include/GUI/Bar.h`, `Hotbar.h`, `UI_Assembler.h` | `Bar` e `Hotbar` não implementam a assinatura virtual de `UI::BaseEntity` (`Bar::Return`, `Hotbar::actualSelected` e `Text` estabilizados no M0); `UI_Assembler` é vazio. | Metade do subsistema de GUI está inoperante. | **M4** | ⏳ Pendente (M4) |
+| **Médio (Incompleto)** | `src/Components/Rotate.cpp`, `Draggable.cpp` | `Rotate` `"gradually"` é stub vazio e `Draggable` usa `static` global (`Movement` `"wasd"`, `GetVelocityAngle` `atan2` e `RemoveComponent` corrigidos no M0). | Comportamentos de gameplay incompletos ou globais. | **M3** | ⏳ Pendente (M3) |
+| **Médio (Logging)** | `src/Log.cpp` | Acumula logs em `std::vector` global e só grava `log.txt` ao encerrar `main()`. | Em caso de crash, o arquivo de log fica vazio/desatualizado. | **M1** | ⏳ Pendente (M1) |
+| **Baixo (Higiene/Port.)** | `Database.*`, `Game.*`, `src/Components/`, `main.cpp`, headers, `BEngine.cbp` | Órfãos removidos, `using namespace std;` removido, `#include "Log.h"` padronizado, `#ifdef _WIN32` aplicado, `src/Components/` renomeado e `-std=c++17` em `BEngine.cbp` (CMake + remoção das DLLs pendentes no M1). | Portabilidade base restaurada; falta migrar build para CMake. | **M0 / M1** | 🟡 Higiene M0 Concluída / CMake no M1 |
 
 ---
 
@@ -39,8 +41,8 @@ Uma auditoria completa de todos os arquivos em `include/`, `src/` e `BEngine.cbp
 
 ```mermaid
 flowchart LR
-    M0["M0: Estabilizacao Critica (v1.1)"]
-    M1["M1: CMake, Core & Logger (v1.2)"]
+    M0["M0: Estabilizacao Critica (v1.1 - Concluido)"]
+    M1["M1: CMake, Core & Logger (v1.2 - Proximo)"]
     M2["M2: Events, Input, Camera & Audio (v1.5)"]
     M3["M3: ECS Tipado, Fisica & Colisao (v1.8)"]
     M4["M4: GUI Retida & UIAssembler (v1.9)"]
@@ -49,16 +51,18 @@ flowchart LR
     M0 --> M1 --> M2 --> M3 --> M4 --> M5
 ```
 
-### Marco M0 — Estabilização Crítica e Higiene do Repositório (v1.1)
+### Marco M0 — Estabilização Crítica e Higiene do Repositório (v1.1) — ✅ CONCLUÍDO
+> **Commits (`features`):** `00d91c4..f5a0b64` | **Gates:** `verify_repo_health.ps1 -Strict` (`0` alertas) + `bengine-auditor` (`PASS`)
+
 **Objetivo:** Eliminar todos os bugs de crash/UB da v1.0 e limpar a árvore de código antes de qualquer refatoração estrutural.
-- Corrigir `StateMachine.cpp:17` (`!states.empty()`) e inicializar `isRemoving`, `isAdding`, `isReplacing = false` em `StateMachine.h`.
-- Inicializar `frameTime = 0.0f` em `Engine.cpp:118` e aplicar `title` na criação da janela.
-- Corrigir `_textures.at("missing")` em `AssetManager.cpp:84` e adicionar `return false;` em `AssetManager::CheckContent`.
-- Adicionar `virtual ~BaseEntity() = default;` em `UI.h`, migrar `GUIManager::elements` para `std::unique_ptr<UI::BaseEntity>`, usar `find()` em `Set()`/`getReturn()`, e inicializar `visible = true; clicked = false;` em `UI::Button` (sem mover para `(-1000, -1000)`).
-- Proteger `SnapToGrid.cpp` contra `stoi` inválido e `distance <= 0`.
-- Remover `using namespace std;` de `AssetManager.h`, `Entity.h`, `Components.h`, `GUIManager.h` e `Button.h`.
-- Padronizar `#include "Log.h"` em todos os arquivos e envolver `<windows.h>` em `src/main.cpp` com `#ifdef _WIN32`.
-- Remover arquivos órfãos (`include/Database.h`, `src/Database.cpp`, `include/Game.h`, `src/Game.cpp`), renomear `src/Entity Components/` para `src/Components/` e atualizar `BEngine.cbp` e `.gitignore` (`log.txt`, `bin/`, `obj/`, `build/`).
+- [x] Corrigir `StateMachine.cpp` (`!states.empty()`, flags reentrantes, `Clear()` quebrando ciclo de `std::shared_ptr<GameData>`) e inicializar `isRemoving`, `isAdding`, `isReplacing = false` em `StateMachine.h`; adicionar `virtual ~State() = default;`.
+- [x] Inicializar `frameTime = 0.0f` em `Engine.cpp`, inicializar `worldView`/`GUIview`, reordenar destruição de `GameData` e aplicar `title` (`"BEngine 1.1"`) na criação da janela.
+- [x] Corrigir `_textures.at("missing")` em `AssetManager.cpp` e adicionar `return false;` em `AssetManager::CheckContent`.
+- [x] Adicionar `virtual ~BaseEntity() = default;` em `UI.h`, migrar `GUIManager::elements` para `std::unique_ptr<UI::BaseEntity>`, usar `find()` em `Set()`/`getReturn()`, e inicializar `visible = true; clicked = false;` em `UI::Button` (sem mover para `(-1000, -1000)`).
+- [x] Eliminar UAF em `SplashState` via `EntityManager::CreateEntity`/`RemoveEntity` e proteger `SnapToGrid.cpp`/`Bullet.cpp` contra `stoi`/`stod` inválido e `distance <= 0`.
+- [x] Remover `using namespace std;` de `AssetManager.h`, `Entity.h`, `Components.h`, `GUIManager.h` e `Button.h`, qualificando `std::` e adicionando includes diretos (`<cstddef>`, `<exception>`, `<utility>`).
+- [x] Padronizar `#include "Log.h"` em todos os arquivos e envolver `<windows.h>` em `src/main.cpp` com `#ifdef _WIN32`.
+- [x] Remover arquivos órfãos (`Database.*`, `Game.*`), renomear `src/Entity Components/` para `src/Components/`, adicionar `-std=c++17` em `BEngine.cbp` e atualizar `.gitignore` (`log.txt`, `bin/`, `obj/`, `build/`, `[Dd]esktop.ini`).
 
 ### Marco M1 — Modernização de Build, Runtime e Diagnóstico (v1.2)
 **Objetivo:** Estabelecer fundação moderna de compilação, testes e ciclo de vida da engine.

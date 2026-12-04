@@ -1,6 +1,7 @@
 # Plano Arquitetural — BEngine v2.0
 
-> **Baseline:** BEngine v1.0 (estado atual do repositório)  
+> **Baseline Inicial:** BEngine v1.0  
+> **Estado Atual (`features`):** v1.1 (Marco M0 concluído; próximo: Marco M1)  
 > **Alvo:** BEngine v2.0 (C++17 + SFML 2.6, preparada para SFML 3.x)  
 > **Escopo:** Evolução arquitetural preservando o DNA leve e didático da engine para jogos 2D e aplicações interativas.
 
