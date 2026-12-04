@@ -1,22 +1,22 @@
 #pragma once
 
+#include <cmath>
 #include <iostream>
-#include <math.h>
+#include <string>
+#include <vector>
 #include "Entity.h"
 
-using namespace std;
-
 //Physics
-extern void Gravity(Entity*,string);
-extern void Bullet(Entity*,string);
-extern void Wrap(Entity*,string,sf::RenderWindow&,sf::View);
-extern void Solid(Entity*,string,vector<Entity*>);
+extern void Gravity(Entity*, std::string);
+extern void Bullet(Entity*, std::string);
+extern void Wrap(Entity*, std::string, sf::RenderWindow&, sf::View);
+extern void Solid(Entity*, std::string, std::vector<Entity*>);
 
 //Gameplay
-extern void Movement(Entity*,string);
-extern void Rotate(Entity*,string);
-extern void SnapToGrid(Entity*,string);
+extern void Movement(Entity*, std::string);
+extern void Rotate(Entity*, std::string);
+extern void SnapToGrid(Entity*, std::string);
 
 //UI
-extern void Draggable(Entity*,string,sf::RenderWindow&,sf::View);
-extern void Debug(Entity*,string);
+extern void Draggable(Entity*, std::string, sf::RenderWindow&, sf::View);
+extern void Debug(Entity*, std::string);

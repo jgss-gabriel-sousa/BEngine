@@ -1,6 +1,6 @@
 #include "GUI/Button.h"
 
-UI::Button::Button(sf::Vector2f position,sf::Vector2f Size,string sText,string style,sf::Font& font){
+UI::Button::Button(sf::Vector2f position,sf::Vector2f Size,std::string sText,std::string style,sf::Font& font){
     framesBetweenClick = 0;
     this->style = style;
 
@@ -39,17 +39,17 @@ void UI::Button::Update(sf::RenderWindow* window,sf::View view){
     SetButtonColor();
 }
 
-void UI::Button::Set(string argument){
+void UI::Button::Set(std::string argument){
     if(argument == "invisible"){
         visible = false;
     }
     else if(argument == "visible"){
         visible = true;
     }
-    else if(argument.find("text=") != string::npos){
+    else if(argument.find("text=") != std::string::npos){
         try{
             text.setString(argument.substr(argument.find("=")+1));
-        }catch(exception& e){
+        }catch(const std::exception& e){
             LogPush("Error in UI::Button argument \""+argument+"\"");
         }
     }

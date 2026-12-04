@@ -176,7 +176,7 @@ void AssetManager::PlayAudio(std::string name){
 
 //Others
 
-bool AssetManager::CheckContent(string type, string name){
+bool AssetManager::CheckContent(std::string type, std::string name){
     if(type == "texture"){
         auto found = _textures.find(name);
 

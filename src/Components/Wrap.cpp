@@ -1,6 +1,6 @@
 #include "Components.h"
 
-void Wrap(Entity* entity,string argument,sf::RenderWindow &window, sf::View worldView){
+void Wrap(Entity* entity, std::string argument,sf::RenderWindow &window, sf::View worldView){
     if(entity->GetX() > worldView.getSize().x){
         entity->SetPosition(0,entity->GetY());
     }

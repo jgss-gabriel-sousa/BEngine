@@ -1,10 +1,10 @@
 #include "Components.h"
 
-void Gravity(Entity* entity, string argument){
-    float speed = 0.0005;
+void Gravity(Entity* entity, std::string argument){
+    float speed = 0.0005f;
 
     try{
-        speed *= stod(argument);
+        speed *= static_cast<float>(std::stod(argument));
     }
     catch(std::exception& e){
         LogPush("exception in \"Gravity Component\" argument");

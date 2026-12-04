@@ -1,6 +1,6 @@
 #include "Entity.h"
 
-Entity::Entity(string id,sf::Vector2f position){
+Entity::Entity(std::string id,sf::Vector2f position){
     this->id = id;
     sprite.setPosition(position);
     velocity = sf::Vector2f(0,0);
@@ -61,25 +61,25 @@ void Entity::SetSize(float x, float y){
     sprite.setOrigin(GetWidth()/2,GetHeight()/2);
 }
 
-void Entity::AddComponent(string component,string argument){
-    components.push_back(make_pair(component,argument));
+void Entity::AddComponent(std::string component,std::string argument){
+    components.push_back(std::make_pair(component,argument));
 }
 
-void Entity::RemoveComponent(string component){
-    for(int i = 0; i<components.size(); i++){
+void Entity::RemoveComponent(std::string component){
+    for(std::size_t i = 0; i<components.size(); i++){
         if(components[i].first == component)
-            components.erase(components.begin()+i);
+            components.erase(components.begin()+static_cast<std::ptrdiff_t>(i));
     }
 }
 
-void Entity::EditComponent(string component,string argument){
-    for(int i = 0; i<components.size(); i++){
+void Entity::EditComponent(std::string component,std::string argument){
+    for(std::size_t i = 0; i<components.size(); i++){
         if(components[i].first == component)
             components[i].second = argument;
     }
 }
 
-void Entity::SetTexture(string tag,AssetManager& asset){
+void Entity::SetTexture(std::string tag,AssetManager& asset){
     if(asset.CheckContent("texture",tag)){
         sprite.setTexture(&(asset.GetTexture(tag)),true);
     }

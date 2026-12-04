@@ -9,17 +9,15 @@
 #define BUTTON_AUDIO "Button Click"
 #define FRAMES_CLICK_ANIMATION 5
 
-using namespace std;
-
 namespace UI{
     class Button : public BaseEntity{
         public:
-            Button(sf::Vector2f,sf::Vector2f,string,string,sf::Font&);
+            Button(sf::Vector2f,sf::Vector2f,std::string,std::string,sf::Font&);
             ~Button(){};
 
             void Update(sf::RenderWindow*,sf::View);
             void Draw(sf::RenderWindow*);
-            void Set(string);
+            void Set(std::string);
             int Return();
             void SetButtonColor();
 
@@ -27,7 +25,7 @@ namespace UI{
             bool visible;
             bool clicked;
 
-            string style;
+            std::string style;
 
             int framesBetweenClick = FRAMES_CLICK_ANIMATION;
 

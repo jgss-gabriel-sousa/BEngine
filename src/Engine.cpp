@@ -21,29 +21,29 @@ Engine::Engine(){
 void Engine::UserConfigs(){
     int width = actualResolution.x, height = actualResolution.y;
     bool fullscreen = false;
-    ifstream file;
-    string read;
+    std::ifstream file;
+    std::string read;
 
-    file.open(USER_CONFIG_FILE,ios::in);
+    file.open(USER_CONFIG_FILE,std::ios::in);
 
     if(file.is_open()){
         while(!file.eof() && !file.bad()){
-            getline(file,read);
+            std::getline(file,read);
 
             try{
-                if(read.find("resolution") != string::npos){
+                if(read.find("resolution") != std::string::npos){
                     read = read.substr(read.find("=")+1);
-                    width = stoi(read.substr(0,read.find("x")));
-                    height = stoi(read.substr(read.find("x")+1));
+                    width = std::stoi(read.substr(0,read.find("x")));
+                    height = std::stoi(read.substr(read.find("x")+1));
                 }
-                else if(read.find("fullscreen") != string::npos){
+                else if(read.find("fullscreen") != std::string::npos){
                     read = read.substr(read.find("=")+1);
                     if(read == "true")
                         fullscreen = true;
                 }
             }
-            catch(exception& e){
-                string aux = USER_CONFIG_FILE;
+            catch(const std::exception& e){
+                std::string aux = USER_CONFIG_FILE;
                 LogPush("Error in \""+aux+"\" file");
             }
         }

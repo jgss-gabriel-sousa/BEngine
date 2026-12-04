@@ -1,10 +1,10 @@
 #include "Components.h"
 
-void Debug(Entity* entity,string argument){
+void Debug(Entity* entity, std::string argument){
     if(argument == "position"){
-        LogPush(entity->GetId()+": "+to_string((int)entity->GetX())+","+to_string((int)entity->GetY()));
+        LogPush(entity->GetId()+": "+std::to_string((int)entity->GetX())+","+std::to_string((int)entity->GetY()));
     }
     else if(argument == "size"){
-        LogPush(entity->GetId()+": "+to_string((int)entity->GetWidth())+","+to_string((int)entity->GetHeight()));
+        LogPush(entity->GetId()+": "+std::to_string((int)entity->GetWidth())+","+std::to_string((int)entity->GetHeight()));
     }
 }

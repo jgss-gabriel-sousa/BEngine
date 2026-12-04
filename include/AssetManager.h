@@ -1,13 +1,12 @@
 #pragma once
 
 #include <map>
+#include <string>
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include "DEFINITIONS.h"
-#include "log.h"
-
-using namespace std;
+#include "Log.h"
 
 class AssetManager{
 public:
@@ -31,7 +30,7 @@ public:
     sf::SoundBuffer &GetAudio(std::string name);
     void PlayAudio(std::string name);
 
-    bool CheckContent(string type, string name);
+    bool CheckContent(std::string type, std::string name);
 
 private:
     std::map<std::string, sf::Texture> _textures;

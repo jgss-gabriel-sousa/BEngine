@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 #include <SFML/Graphics.hpp>
 #include <iostream>
@@ -8,18 +9,16 @@
 #include "Log.h"
 #include "AssetManager.h"
 
-using namespace std;
-
 class Entity{
     public:
         Entity(){};
-        Entity(string id,sf::Vector2f position);
+        Entity(std::string id,sf::Vector2f position);
         ~Entity(){};
 
-        void AddComponent(string component,string argument);
-        void RemoveComponent(string component);
-        void EditComponent(string component,string argument);
-        void SetTexture(string tag,AssetManager& asset);
+        void AddComponent(std::string component,std::string argument);
+        void RemoveComponent(std::string component);
+        void EditComponent(std::string component,std::string argument);
+        void SetTexture(std::string tag,AssetManager& asset);
 
         void SetPosition(float x,float y);
         void SetSize(float x,float y);
@@ -31,11 +30,11 @@ class Entity{
         float GetWidth(){return sprite.getGlobalBounds().width;}
         float GetHeight(){return sprite.getGlobalBounds().height;}
         sf::Vector2f GetVelocity(){GetVelocityAngle();return velocity;}
-        string GetId(){return id;}
+        std::string GetId(){return id;}
         float GetDrag();
         float GetVelocityAngle();
 
-        vector<pair<string,string>> components;
+        std::vector<std::pair<std::string,std::string>> components;
         sf::RectangleShape sprite;
         sf::Clock clock;
 
@@ -43,5 +42,5 @@ class Entity{
         sf::Vector2f velocity;
         int velocityAngle;
         float drag;
-        string id;
+        std::string id;
 };

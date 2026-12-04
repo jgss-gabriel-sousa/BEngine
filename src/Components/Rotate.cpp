@@ -1,8 +1,8 @@
 #include "Components.h"
 
-void Rotate(Entity* entity,string argument){ //argument example = "arrow||abruptly|"
-    string keys;
-    string typeOfMovement;
+void Rotate(Entity* entity, std::string argument){ //argument example = "arrow||abruptly|"
+    std::string keys;
+    std::string typeOfMovement;
     float rotateSpeed;
 
     auto leftKey = sf::Keyboard::A;
@@ -15,7 +15,7 @@ void Rotate(Entity* entity,string argument){ //argument example = "arrow||abrupt
         argument = argument.substr(argument.find("|")+1);
         typeOfMovement = argument.substr(0,argument.find("|"));
         if(typeOfMovement != "abruptly")
-            rotateSpeed = stod(argument.substr(argument.find("|")+1));
+            rotateSpeed = static_cast<float>(std::stod(argument.substr(argument.find("|")+1)));
     }
     catch(std::exception& e){
         LogPush("exception in \"rotate\" argument");

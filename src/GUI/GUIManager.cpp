@@ -6,7 +6,7 @@ void GUIManager::Init(AssetManager* asset, sf::RenderWindow* window){
 }
 
 void GUIManager::Update(){
-    for(pair<string,UI::BaseEntity*> element : elements){
+    for(std::pair<std::string,UI::BaseEntity*> element : elements){
         element.second->Update(window,window->getDefaultView());
     }
 }
@@ -15,7 +15,7 @@ void GUIManager::Draw(){
     sf::View worldView = window->getView();
     window->setView(window->getDefaultView());
 
-    for(pair<string,UI::BaseEntity*> element : elements){
+    for(std::pair<std::string,UI::BaseEntity*> element : elements){
         element.second->Draw(window);
     }
 
@@ -23,7 +23,7 @@ void GUIManager::Draw(){
 }
 
 int GUIManager::getReturn(std::string name){
-    for(pair<string,UI::BaseEntity*> element : elements){
+    for(std::pair<std::string,UI::BaseEntity*> element : elements){
         if(element.first == name){
             return element.second->Return();
         }
@@ -36,11 +36,11 @@ int GUIManager::getReturn(std::string name){
     }*/
 }
 
-void GUIManager::Set(string name,string argument){
+void GUIManager::Set(std::string name,std::string argument){
     elements[name]->Set(argument);
 }
 
-void GUIManager::Remove(string name){
+void GUIManager::Remove(std::string name){
     elements.erase(name);
 }
 
@@ -48,7 +48,7 @@ void GUIManager::Reset(){
     elements.clear();
 }
 
-void GUIManager::AddButton(string name,sf::Vector2f position,sf::Vector2f Size,string text,string style){
+void GUIManager::AddButton(std::string name,sf::Vector2f position,sf::Vector2f Size,std::string text,std::string style){
     elements[name] = new UI::Button(position,Size,text,style,asset->GetFont(BUTTON_FONT));
 }
 

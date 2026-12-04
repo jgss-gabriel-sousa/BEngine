@@ -29,7 +29,7 @@ void SplashState::HandleInput(){
 }
 
 void SplashState::Update(float dt){
-    data->gui.Set("test","text="+to_string(data->engine.fps));
+    data->gui.Set("test","text="+std::to_string(data->engine.fps));
 }
 
 void SplashState::Draw(float dt){

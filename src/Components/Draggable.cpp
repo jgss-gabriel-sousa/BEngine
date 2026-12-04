@@ -2,9 +2,9 @@
 #include "InputManager.h"
 #include <SFML/Graphics.hpp>
 
-void Draggable(Entity* entity, string argument,sf::RenderWindow& window, sf::View worldView){
+void Draggable(Entity* entity, std::string argument,sf::RenderWindow& window, sf::View worldView){
     static bool clicked;
-    static string id;
+    static std::string id;
 
     if(sf::Mouse::isButtonPressed(sf::Mouse::Left) && clicked == false){
         if(entity->sprite.getGlobalBounds().contains(sf::Vector2f(window.mapPixelToCoords(sf::Mouse::getPosition(window),worldView)))){

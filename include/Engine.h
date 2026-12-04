@@ -5,7 +5,7 @@
 #include <SFML/Graphics.hpp>
 #include <sstream>
 #include <fstream>
-#include "log.h"
+#include "Log.h"
 
 #include "StateMachine.h"
 #include "AssetManager.h"
@@ -38,7 +38,7 @@ public:
 
     sf::Vector2f actualResolution;
     const int framerate = 60;
-    const string title = "BEngine 3.0";
+    const std::string title = "BEngine 3.0";
 
 private:
     const float dt = 1.0f/60.0f;

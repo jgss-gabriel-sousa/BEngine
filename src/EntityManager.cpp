@@ -1,4 +1,5 @@
 #include "EntityManager.h"
+#include <string>
 
 EntityManager::EntityManager(){
     //ctor
@@ -9,9 +10,9 @@ void EntityManager::AddEntity(Entity* entity){
 }
 
 void EntityManager::Update(sf::RenderWindow &window,sf::View worldView){
-    string component,argument;
+    std::string component,argument;
 
-    for(int i = 0; i<entities.size(); i++){
+    for(std::size_t i = 0; i<entities.size(); i++){
         //Update Position
         entities[i]->SetPosition(entities[i]->GetX()+entities[i]->GetVelocity().x,
                                  entities[i]->GetY()+entities[i]->GetVelocity().y);
@@ -20,7 +21,7 @@ void EntityManager::Update(sf::RenderWindow &window,sf::View worldView){
                                  (int)(entities[i]->GetVelocity().y/2));
 
         //Update Components
-        for(int j = 0; j<entities[i]->components.size(); j++){
+        for(std::size_t j = 0; j<entities[i]->components.size(); j++){
             component = entities[i]->components[j].first;
             argument = entities[i]->components[j].second;
 

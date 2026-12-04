@@ -1,7 +1,7 @@
 #include "Components.h"
 
-void Movement(Entity* entity,string argument){
-    string keys ;
+void Movement(Entity* entity, std::string argument){
+    std::string keys;
     float movSpeed;
 
     auto leftKey = sf::Keyboard::A;
@@ -13,7 +13,7 @@ void Movement(Entity* entity,string argument){
 
     try{
         keys = argument.substr(0,argument.find("|"));
-        movSpeed = stod(argument.substr(argument.find("|")+1));
+        movSpeed = static_cast<float>(std::stod(argument.substr(argument.find("|")+1)));
     }
     catch(std::exception& e){
         LogPush("exception in \"Movement Component\" argument");
