@@ -1,6 +1,10 @@
 #include "StateMachine.h"
 
 void StateMachine::AddState(StateRef newState, bool isReplacing){
+    if(!newState){
+        return;
+    }
+
     this->isAdding = true;
     this->isReplacing = isReplacing;
 
@@ -14,12 +18,12 @@ void StateMachine::RemoveState(){
 void StateMachine::ProcessStateChanges(){
     if(isRemoving && !states.empty()){
         states.pop();
-        if(states.empty()){
+        if(!states.empty()){
             states.top()->Resume();
         }
         isRemoving = false;
     }
-    if(isAdding){
+    if(isAdding && newState){
         if(!states.empty()){
             if(isReplacing){
                 states.pop();
@@ -27,7 +31,7 @@ void StateMachine::ProcessStateChanges(){
                 states.top()->Pause();
             }
         }
-        states.push((std::move(newState)));
+        states.push(std::move(newState));
         states.top()->Init();
         isAdding = false;
     }

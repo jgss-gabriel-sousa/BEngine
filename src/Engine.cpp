@@ -4,14 +4,17 @@
 Engine::Engine(){
     UserConfigs();
 
-    actualResolution = sf::Vector2f(data->window.getDefaultView().getSize().x,data->window.getDefaultView().getSize().y);
+    worldView = data->window.getDefaultView();
+    GUIview = data->window.getDefaultView();
+    actualResolution = sf::Vector2f(GUIview.getSize().x, GUIview.getSize().y);
 
     data->window.setVerticalSyncEnabled(true);
-    data->machine.AddState(StateRef(new SplashState(this->data)));
+    data->machine.AddState(std::make_unique<SplashState>(this->data));
 
     sf::Image icon;
-    icon.loadFromFile("resources/textures/icon.png");
-    data->window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr());
+    if(icon.loadFromFile("resources/textures/icon.png")){
+        data->window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr());
+    }
 
     data->gui.Init(&data->assets,&data->window);
 
@@ -57,9 +60,9 @@ void Engine::UserConfigs(){
     }
 
     if(fullscreen)
-        data->window.create(sf::VideoMode(width,height),"",sf::Style::Fullscreen);
+        data->window.create(sf::VideoMode(width,height),title,sf::Style::Fullscreen);
     else
-        data->window.create(sf::VideoMode(width,height),"",sf::Style::Resize | sf::Style::Close | sf::Style::Titlebar);
+        data->window.create(sf::VideoMode(width,height),title,sf::Style::Resize | sf::Style::Close | sf::Style::Titlebar);
 }
 
 void Engine::CheckFocus(){
@@ -115,7 +118,9 @@ void Engine::UpdateEngineInfo(float frameTime){
 }
 
 void Engine::Run(){
-    float newTime, frameTime, interpolation;
+    float newTime = 0.0f;
+    float frameTime = 0.0f;
+    float interpolation = 0.0f;
 
     float currentTime = gameClock.getElapsedTime().asSeconds();
     float accumulator = 0.0f;
@@ -123,7 +128,6 @@ void Engine::Run(){
     while(data->window.isOpen()){
         CheckFocus();
         GlobalWindowEvents();
-        UpdateEngineInfo(frameTime);
 
         data->machine.ProcessStateChanges();
 
@@ -133,13 +137,16 @@ void Engine::Run(){
         if(frameTime > 0.25f)
             frameTime = 0.25f;
 
+        UpdateEngineInfo(frameTime);
 
         currentTime = newTime;
         accumulator += frameTime;
 
         while(accumulator >= dt){
-            data->machine.GetActiveState()->HandleInput();
-            data->machine.GetActiveState()->Update(dt);
+            if(!data->machine.IsEmpty()){
+                data->machine.GetActiveState()->HandleInput();
+                data->machine.GetActiveState()->Update(dt);
+            }
 
             data->gui.Update();
 
@@ -147,7 +154,9 @@ void Engine::Run(){
         }
         interpolation = accumulator / dt;
         data->window.clear();
-        data->machine.GetActiveState()->Draw(interpolation);
+        if(!data->machine.IsEmpty()){
+            data->machine.GetActiveState()->Draw(interpolation);
+        }
 
         data->window.setView(worldView);
         UpdateAndDrawEntities();

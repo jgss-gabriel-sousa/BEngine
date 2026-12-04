@@ -9,8 +9,8 @@ typedef std::unique_ptr<State> StateRef;
 
 class StateMachine{
     public:
-        StateMachine(){};
-        ~StateMachine(){};
+        StateMachine() = default;
+        ~StateMachine() = default;
 
         void AddState(StateRef newState, bool isReplacing = true);
         void RemoveState();
@@ -18,12 +18,13 @@ class StateMachine{
         void ProcessStateChanges();
 
         StateRef &GetActiveState();
+        bool IsEmpty() const { return states.empty(); }
 
     private:
         std::stack<StateRef> states;
         StateRef newState;
 
-        bool isRemoving;
-        bool isAdding;
-        bool isReplacing;
+        bool isRemoving = false;
+        bool isAdding = false;
+        bool isReplacing = false;
 };
