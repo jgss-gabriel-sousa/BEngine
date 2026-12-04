@@ -81,11 +81,12 @@ Exemplos no contexto da BEngine:
 - `docs(arch): document v2.0 Camera2D resize contract`
 - `chore(agents): integrate commitador skill into workflow`
 
-## 5. Confirmação Obrigatória antes do `git push`
+## 5. Sincronização Pós-Ciclo e Confirmação Obrigatória antes do `git push`
 
+- **Análise pós-ciclo obrigatória:** ao concluir qualquer ciclo de desenvolvimento, lote de correções ou marco, **avalie sempre se os documentos e artefatos de referência precisam refletir as mudanças** (`docs/IMPROVEMENT_PLAN_V2.md`, `docs/ARCHITECTURE_V2.md`, `readme.md`, `.agents/AGENTS.md`, `.agents/README.md`, `.agents/skills/bug-and-memory-audit/references/v1-known-bugs-checklist.md` e eventuais artefatos/blueprints ativos na conversa). Caso algum caminho, contrato arquitetural, bug rastreado ou status de marco tenha mudado, atualize esses arquivos e registre o ajuste em commit atômico (`docs(...): ...` / `chore(agents): ...`) antes de encerrar o ciclo.
 - **Nunca execute `git push` automaticamente** durante ou ao final de uma atividade.
-- Conclua primeiro o desenvolvimento, os commits incrementais locais validados e a documentação/verificação final da etapa.
-- Em seguida, apresente o resumo dos commits prontos (`git log --oneline origin/master..HEAD`) e **solicite confirmação explícita do usuário antes de executar `git push`**.
+- Conclua primeiro o desenvolvimento, os commits incrementais locais validados e a sincronização documental pós-ciclo.
+- Em seguida, apresente o resumo dos commits prontos (`git log --oneline origin/<branch>..HEAD`) e **solicite confirmação explícita do usuário antes de executar `git push`**.
 
 ## 6. Segurança e Integridade do Histórico
 

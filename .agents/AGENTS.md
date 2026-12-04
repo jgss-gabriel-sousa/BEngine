@@ -2,21 +2,19 @@
 
 ## 1. Project Identity & Current Baseline
 - **Project:** **BEngine**, a lightweight, didactic 2D C++ game engine built on **SFML 2.x** (targeting C++17 and SFML 2.6 / SFML 3-ready interfaces).
-- **Versioning Baseline:** The current repository state is treated as **BEngine v1.0** (even though `readme.md` mentions `v0.4` and `Engine.h` defines `title = "BEngine 3.0"`). All ongoing architectural work targets **BEngine v2.0**.
+- **Versioning Baseline:** Initial repository baseline is **BEngine v1.0**; Milestone **M0 (v1.1)** is completed on branch `features` (`00d91c4..f5a0b64`). All ongoing architectural work targets **BEngine v2.0** (next milestone: **M1**).
 - **Canonical Blueprints:**
   - Target Architecture (v2.0): @docs/ARCHITECTURE_V2.md
-  - v1.0 Technical Diagnosis & Roadmap (M0–M5): @docs/IMPROVEMENT_PLAN_V2.md
+  - Technical Diagnosis & Roadmap (M0–M5): @docs/IMPROVEMENT_PLAN_V2.md
 
-## 2. Repository Map & Known v1.0 Hazards
-- `include/` & `src/`: Core v1.0 engine (`Engine`, `StateMachine`, `State`, `AssetManager`, `InputManager`, `Entity`, `EntityManager`, `Collision`, `Log`, `DEFINITIONS`).
-- `src/Entity Components/`: v1.0 string-dispatched components (`Bullet`, `Debug`, `Draggable`, `Gravity`, `Movement`, `Rotate`, `SnapToGrid`, `Solid`, `Wrap`). **Note the space in the directory name** — planned for rename to `src/Components/` in Milestone M0.
-- `include/GUI/` & `src/GUI/`: `UI::BaseEntity`, `GUIManager`, `Button`, `Text`, incomplete `Bar` & `Hotbar`, and empty stub `UI_Assembler`.
+## 2. Repository Map & Remaining v1.x Hazards
+- `include/` & `src/`: Core engine (`Engine`, `StateMachine`, `State`, `AssetManager`, `InputManager`, `Entity`, `EntityManager`, `Collision`, `Log`, `DEFINITIONS`).
+- `src/Components/`: v1.x string-dispatched components (`Bullet`, `Debug`, `Draggable`, `Gravity`, `Movement`, `Rotate`, `SnapToGrid`, `Solid`, `Wrap`) — renamed from `src/Entity Components/` in M0; scheduled for typed ECS migration in M3.
+- `include/GUI/` & `src/GUI/`: `UI::BaseEntity`, `GUIManager` (`std::unique_ptr`), `Button`, `Text`, incomplete `Bar` & `Hotbar`, and empty stub `UI_Assembler` (scheduled for retained UI redesign in M4).
 - `include/States/` & `src/States/`: Currently only `SplashState`.
 - `resources/`: Runtime assets including required fallbacks (`textures/missing.png`, `textures/icon.png`, `fonts/arial.ttf`, `audios/missing.wav`).
-- `BEngine.cbp`: Legacy Code::Blocks Release-only project file (to be superseded by `CMakeLists.txt` in Milestone M1).
-- **Orphan / Non-Compiling Legacy Files (DO NOT include or extend):**
-  - `include/Database.h`, `src/Database.cpp` (unrelated football manager code referencing missing `player.h`, `team.h`, `league.h`).
-  - `include/Game.h`, `src/Game.cpp` (pre-`Engine` wrapper redefining `struct GameData` — ODR violation if included with `Engine.h`).
+- `BEngine.cbp`: Legacy Code::Blocks Release-only project file (updated with `-std=c++17` in M0; to be superseded by `CMakeLists.txt` in M1).
+- **Cleanup Note (Completed in M0):** Orphan files (`Database.*`, `Game.*`) and tracked runtime/build outputs (`log.txt`, `obj/Release/icon.res`) were removed in M0 — never reintroduce conflicting `GameData` definitions or build/log artifacts.
 
 ## 3. Non-Negotiable Engineering Invariants
 1. **No Namespace Pollution in Headers:** Never write `using namespace std;` in any `.h` / `.hpp` file.
@@ -26,6 +24,7 @@
 5. **Fixed-Timestep Simulation vs. Pure Rendering:** Physics, movement, and collision resolution MUST execute inside fixed-timestep `dt` updates (`FixedUpdate(fixedDt)`). `Draw` / `Render` MUST NOT mutate simulation state.
 6. **SFML Resource Stability:** `sf::Sprite` and `sf::Text` store raw pointers to `sf::Texture` and `sf::Font`. Never store textures/fonts in containers that invalidate element addresses on insert (such as `std::vector`), and keep fallback keys strictly lowercase (`"missing"`, `"arial"`).
 7. **Zero Hot-Path String Parsing:** Do not add per-frame `std::stod`, `std::stoi`, or `std::string::substr` parsing inside update loops; parse configs/prefabs once at load time.
+8. **Post-Cycle Documentation & Blueprint Sync:** Always after completing a development cycle, bugfix batch, or milestone, analyze whether canonical project docs (`docs/IMPROVEMENT_PLAN_V2.md`, `docs/ARCHITECTURE_V2.md`, `readme.md`), `.agents/` maps/checklists (`.agents/AGENTS.md`, `.agents/README.md`, `.agents/skills/bug-and-memory-audit/references/v1-known-bugs-checklist.md`), and any active conversation blueprint/plan artifact need updates to reflect structural, behavioral, or milestone-status changes — and apply those updates before closing the cycle or requesting `git push`.
 
 ## 4. Language & Communication Convention
 - **Codebase:** Write C++ identifiers, header/source comments, log messages, and Git commit messages in **English** (matching the existing C++ source style).
